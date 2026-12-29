@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MaterialsRAG 证据卡协议帧格式（Evidence Card）</title>
+<style>
+  :root {
+    --ink: #111827;
+    --muted: #64748b;
+    --line: #111827;
+    --soft-line: #cbd5e1;
+    --bg: #f8fafc;
+    --paper: #ffffff;
+    --blue: #1d4ed8;
+    --blue-soft: #eff6ff;
+    --teal: #0f766e;
+    --teal-soft: #f0fdfa;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --violet: #6d28d9;
+    --violet-soft: #f5f3ff;
+    --rose: #be185d;
+    --rose-soft: #fdf2f8;
+    --slate-soft: #f1f5f9;
+    --mono: "IBM Plex Mono", "JetBrains Mono", "SFMono-Regular", Consolas, "Courier New", monospace;
+    --sans: "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 34px 18px 56px;
+    color: var(--ink);
+    font-family: var(--sans);
+    background:
+      linear-gradient(rgba(15, 23, 42, .035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15, 23, 42, .035) 1px, transparent 1px),
+      var(--bg);
+    background-size: 24px 24px;
+  }
+  .page { max-width: 1040px; margin: 0 auto; }
+  .doc-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 6px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: -.02em;
+  }
+  .subtitle {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .meta-chip {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    border-radius: 4px;
+    padding: 8px 11px;
+    line-height: 1.5;
+    white-space: nowrap;
+    box-shadow: 3px 3px 0 rgba(17, 24, 39, .12);
+  }
+
+  /* ---------- Protocol frame ---------- */
+  .figure {
+    background: var(--paper);
+    border: 2px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 6px 6px 0 rgba(17, 24, 39, .10);
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .figure-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--line);
+    background: var(--slate-soft);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .figure-title .fig-id {
+    color: var(--blue);
+    letter-spacing: .04em;
+  }
+  .figure-title .fig-note {
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 11px;
+  }
+
+  .frame-row {
+    display: grid;
+    grid-template-columns: 86px 1fr;
+    border-bottom: 1.5px solid var(--line);
+  }
+  .frame-row:last-child { border-bottom: none; }
+  .row-label {
+    border-right: 1.5px solid var(--line);
+    background: #f8fafc;
+    padding: 10px 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .row-label strong {
+    display: block;
+    color: var(--ink);
+    font-size: 11.5px;
+  }
+  .row-label span {
+    color: var(--muted);
+    font-size: 10px;
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+  }
+
+  .field {
+    position: relative;
+    min-height: 82px;
+    padding: 22px 10px 10px;
+    border-left: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+  }
+  .field:first-child { border-left: none; }
+  .f-id {
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 1px 4px;
+    line-height: 1.25;
+  }
+  .f-name {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .f-value {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink);
+    word-break: break-word;
+  }
+  .field.rank { background: var(--blue-soft); }
+  .field.title { background: #ffffff; }
+  .field.tier { background: var(--teal-soft); }
+  .field.draft { background: var(--violet-soft); }
+  .field.gran { background: var(--amber-soft); }
+  .field.corpus { background: #f8fafc; }
+  .field.usedby { background: var(--teal-soft); }
+  .field.desc { background: #ffffff; }
+  .field.besttask { background: var(--rose-soft); }
+  .field.taskdesc { background: #fff7fb; }
+
+  .token {
+    display: inline-block;
+    padding: 0 4px;
+    border-radius: 2px;
+    font-weight: 700;
+  }
+  .token.community { color: var(--teal); background: rgba(15, 118, 110, .10); }
+  .token.single { color: var(--amber); background: rgba(180, 83, 9, .10); }
+  .token.already { color: var(--violet); background: rgba(109, 40, 217, .10); }
+  .token.newlit { color: var(--rose); background: rgba(190, 24, 93, .10); }
+  .muted { color: var(--muted); }
+
+  /* ---------- Legend ---------- */
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 26px 0 10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .02em;
+  }
+  .section-title::after {
+    content: "";
+    flex: 1;
+    height: 1.5px;
+    background: var(--line);
+  }
+  .legend {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--paper);
+    border: 2px solid var(--line);
+    font-size: 12.5px;
+  }
+  .legend th {
+    text-align: left;
+    padding: 8px 10px;
+    background: var(--slate-soft);
+    border-bottom: 1.5px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .02em;
+  }
+  .legend td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+    line-height: 1.55;
+  }
+  .legend tr:last-child td { border-bottom: none; }
+  .legend .fid-col {
+    width: 56px;
+    font-family: var(--mono);
+    font-weight: 700;
+    text-align: center;
+    background: #fbfdff;
+    border-right: 1px solid #e2e8f0;
+  }
+  .legend .syntax-col {
+    width: 280px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .legend code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+
+  /* ---------- G5 note ---------- */
+  .notes-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .note-box {
+    background: var(--paper);
+    border: 1.5px dashed var(--line);
+    border-radius: 4px;
+    padding: 11px 14px;
+    font-size: 12px;
+    line-height: 1.65;
+    color: #475569;
+  }
+  .note-box h3 {
+    margin: 0 0 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .ghost-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .ghost {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: #94a3b8;
+    border: 1px dashed #cbd5e1;
+    background: #f8fafc;
+    padding: 2px 6px;
+    border-radius: 3px;
+    text-decoration: line-through;
+  }
+  .caption {
+    margin: 8px 2px 0;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  @media (max-width: 760px) {
+    body { padding: 18px 10px 36px; }
+    .figure { overflow-x: auto; }
+    .frame-row { min-width: 760px; }
+    .notes-grid { grid-template-columns: 1fr; }
+    .legend .syntax-col { width: 190px; }
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .figure { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="doc-head">
+    <div>
+      <div class="kicker">MaterialsRAG · Evidence Card · Protocol Frame Format</div>
+      <h1>证据卡字段协议图（G5 Final）</h1>
+      <p class="subtitle">
+        类比网络协议报文头：一张证据卡由 4 行（Line 1–4）字段拼接而成，字段编号 F1–F10。
+        图中框宽为示意（对应 24 列网格），并非固定字节长度。
+      </p>
+    </div>
+    <div class="meta-chip">
+      FRAME: EVIDENCE_CARD<br />
+      LINES: 4 · FIELDS: 10<br />
+      CARDS/QUERY: 10 ([E1]–[E10])
+    </div>
+  </div>
+
+  <!-- ================= Protocol frame ================= -->
+  <div class="figure" role="img" aria-label="证据卡协议帧格式示意图">
+    <div class="figure-title">
+      <span class="fig-id">FIG. 1 — EVIDENCE CARD FRAME (G5 FINAL)</span>
+      <span class="fig-note">row = prompt line · box = field · box width schematic</span>
+    </div>
+
+    <!-- Line 1 -->
+    <div class="frame-row">
+      <div class="row-label"><strong>Line 1</strong><span>身份与标签</span></div>
+      <div class="fields">
+        <div class="field rank" style="grid-column: span 3">
+          <span class="f-id">F1</span>
+          <span class="f-name">card index · 卡片序号</span>
+          <span class="f-value">[E{rk}]</span>
+        </div>
+        <div class="field title" style="grid-column: span 8">
+          <span class="f-id">F2</span>
+          <span class="f-name">canonical title · 规范名称</span>
+          <span class="f-value">{canonical_title}</span>
+        </div>
+        <div class="field tier" style="grid-column: span 6">
+          <span class="f-id">F3</span>
+          <span class="f-name">reuse tier · 复用层级</span>
+          <span class="f-value">
+            <span class="token community">COMMUNITY_REUSED</span><br />
+            <span class="token single">SINGLE_PAPER_ENTITY</span>
+          </span>
+        </div>
+        <div class="field draft" style="grid-column: span 7">
+          <span class="f-id">F4</span>
+          <span class="f-name">draft link · 初稿关联</span>
+          <span class="f-value">
+            <span class="token already">ALREADY_IN_DRAFT</span><br />
+            <span class="token newlit">NEW_FROM_LITERATURE</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Line 2 -->
+    <div class="frame-row">
+      <div class="row-label"><strong>Line 2</strong><span>元数据</span></div>
+      <div class="fields">
+        <div class="field gran" style="grid-column: span 7">
+          <span class="f-id">F5</span>
+          <span class="f-name">granularity · 粒度</span>
+          <span class="f-value">gran={base | version | subset | snapshot | derived}</span>
+        </div>
+        <div class="field corpus" style="grid-column: span 5">
+          <span class="f-id">F6</span>
+          <span class="f-name">corpus papers · 语料论文数</span>
+          <span class="f-value">corpus_papers={N}</span>
+        </div>
+        <div class="field usedby" style="grid-column: span 12">
+          <span class="f-id">F7</span>
+          <span class="f-name">precedent support · 先例支持数</span>
+          <span class="f-value">used_by={K}/{15} similar papers</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Line 3 -->
+    <div class="frame-row">
+      <div class="row-label"><strong>Line 3</strong><span>描述</span></div>
+      <div class="fields">
+        <div class="field desc" style="grid-column: span 24">
+          <span class="f-id">F8</span>
+          <span class="f-name">description payload · 描述内容</span>
+          <span class="f-value">desc: {canonical_description}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Line 4 -->
+    <div class="frame-row">
+      <div class="row-label"><strong>Line 4</strong><span>任务片段</span></div>
+      <div class="fields">
+        <div class="field besttask" style="grid-column: span 9">
+          <span class="f-id">F9</span>
+          <span class="f-name">best task header · 最相关任务头</span>
+          <span class="f-value">best_task: [{usage_role}]</span>
+        </div>
+        <div class="field taskdesc" style="grid-column: span 15">
+          <span class="f-id">F10</span>
+          <span class="f-name">task description payload · 任务描述</span>
+          <span class="f-value">{task_description}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="caption">Fig. 1 — Evidence Card frame layout for G5 Final. Every query supplies exactly 10 cards ordered by local precedent vote.</div>
+
+  <!-- ================= Legend ================= -->
+  <div class="section-title">字段定义 / FIELD SPECIFICATION</div>
+  <table class="legend">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>字段模板 / Syntax</th>
+        <th>通用含义 / Semantics（来源）</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="fid-col">F1</td>
+        <td class="syntax-col">[E{rk}]</td>
+        <td>证据卡序号，按当前 query 的局部共现投票 <code>vote</code> 从高到低排序；G5 固定 10 张卡，为 [E1]–[E10]。</td>
+      </tr>
+      <tr>
+        <td class="fid-col">F2</td>
+        <td class="syntax-col">{canonical_title}</td>
+        <td>规范数据集名称：离线 KB 实体解析后的名称，而不是论文中的原始 <code>raw_title</code>。</td>
+      </tr>
+      <tr>
+        <td class="fid-col">F3</td>
+        <td class="syntax-col">{COMMUNITY_REUSED | SINGLE_PAPER_ENTITY}</td>
+        <td>
+          复用层级标签（离线 <code>doc_count</code>）：<br />
+          <code>COMMUNITY_REUSED</code>：在 ≥2 篇训练论文中被复用；<br />
+          <code>SINGLE_PAPER_ENTITY</code>：只在 1 篇论文中出现。<br />
+          <span class="muted">（G1 完整版对应标签为 COMMUNITY_REUSED / PUBLIC_BASE_BENCHMARK）</span>
+        </td>
+      </tr>
+      <tr>
+        <td class="fid-col">F4</td>
+        <td class="syntax-col">{ALREADY_IN_DRAFT | NEW_FROM_LITERATURE}</td>
+        <td>
+          Step 2c 初稿审计关联标签：<br />
+          <code>ALREADY_IN_DRAFT</code>：该实体可由 Grounder 对齐到 Step 1 初稿中的名称；<br />
+          <code>NEW_FROM_LITERATURE</code>：不在初稿中，由文献证据新引入。
+        </td>
+      </tr>
+      <tr>
+        <td class="fid-col">F5</td>
+        <td class="syntax-col">gran={base | version | subset | snapshot | derived}</td>
+        <td>离线抽取粒度标签 <code>granularity_tags</code>，描述实体为基础库、版本、子集、快照或衍生物。</td>
+      </tr>
+      <tr>
+        <td class="fid-col">F6</td>
+        <td class="syntax-col">corpus_papers={N}</td>
+        <td>该实体在 449 篇训练论文中被多少篇论文提及（离线 <code>doc_count</code>）。</td>
+      </tr>
+      <tr>
+        <td class="fid-col">F7</td>
+        <td class="syntax-col">used_by={K}/{15} similar papers</td>
+        <td>Top-15 最相似先例论文中直接使用该实体的篇数（Step 2b <code>direct_papers_cnt</code>）；为 0 时该字段省略。</td>
+      </tr>
+      <tr>
+        <td class="fid-col">F8</td>
+        <td class="syntax-col">desc: {canonical_description}</td>
+        <td>离线规范描述摘要，去除多余空白、截断约 165 字符，用于判断任务相关性。</td>
+      </tr>
+      <tr>
+        <td class="fid-col">F9</td>
+        <td class="syntax-col">best_task: [{usage_role}]</td>
+        <td>最相关任务片段的头部：从该实体的所有论文提及中选取与当前 query 任务向量相似度最高的一条，显示其使用角色（如 <code>train_eval</code>）。</td>
+      </tr>
+      <tr>
+        <td class="fid-col">F10</td>
+        <td class="syntax-col">{task_description}</td>
+        <td>该条最相关论文提及的 <code>task_description</code>，去除多余空白、截断约 165 字符。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="notes-grid">
+    <div class="note-box">
+      <h3>G5 Final · Field Notes</h3>
+      <p style="margin:0 0 6px;">
+        证据卡是 Step 3 保守精修时提供给 LLM 的候选数据集证据摘要，不包含 gold 标签、完整论文文本、
+        原文 <code>evidence_quote</code> 或向量分数。G5 每题固定 10 张卡，全部来自 849 个 active 实体按
+        <code>(-vote, -doc_count)</code> 排序的前 10（不足时按 <code>ent_sims</code> 补位）。
+      </p>
+      <p style="margin:0;">
+        与 G1 相比，G5 的证据卡**不包含**谱系元数据与回卷字段：
+      </p>
+      <div class="ghost-fields">
+        <span class="ghost">+m via child</span>
+        <span class="ghost">parents=[...]</span>
+        <span class="ghost">children=N</span>
+        <span class="ghost">(via child) in paper bundle</span>
+      </div>
+    </div>
+    <div class="note-box">
+      <h3>Serialization Example</h3>
+      <pre style="margin:0;font-family:var(--mono);font-size:10.5px;line-height:1.55;white-space:pre-wrap;color:#334155;">[E1] {canonical_title} | COMMUNITY_REUSED | ALREADY_IN_DRAFT
+     gran=base | corpus_papers={N} | used_by={K}/15 similar papers
+     desc: {canonical_description}
+     best_task: [{usage_role}] {task_description}</pre>
+      <p style="margin:8px 0 0;font-size:11px;color:#64748b;">
+        字段之间以 <code>|</code> 分隔；行间以换行分隔，直接拼入 Step 3 user prompt。
+      </p>
+    </div>
+  </div>
+</div>
+</body>
+</html>
