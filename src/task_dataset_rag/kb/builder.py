@@ -14,7 +14,7 @@ import networkx as nx
 import numpy as np
 from openai import OpenAI
 
-from ..config import MaterialsRAGConfig
+from ..config import TaskDatasetRAGConfig
 
 
 def write_faiss_index_safe(index: faiss.Index, path: Path) -> None:
@@ -207,7 +207,7 @@ def clean_and_filter_tables(
 def build_hierarchical_kb(
     src_dir: Path,
     out_dir: Path,
-    config: MaterialsRAGConfig,
+    config: TaskDatasetRAGConfig,
     exclude_prefixes: Optional[List[str]] = None,
     strong_sim: float = 0.80,
     weak_sim: float = 0.60,

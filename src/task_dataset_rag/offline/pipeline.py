@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 
 from openai import OpenAI
 
-from ..config import MaterialsRAGConfig
+from ..config import TaskDatasetRAGConfig
 from .extractor import SingleTurnExtractor
 from .preprocess import preprocess_pdf
 from .registry import DashScopeEmbedder, HierarchicalDatasetRegistry, norm_compact, norm_title
@@ -158,7 +158,7 @@ def flush_outputs(
 def extract_corpus(
     pdf_dir: Path,
     out_dir: Path,
-    config: MaterialsRAGConfig,
+    config: TaskDatasetRAGConfig,
     seed_file: Optional[Path] = None,
     resume_state_dir: Optional[Path] = None,
     workers: int = 8,
@@ -179,7 +179,7 @@ def extract_corpus(
     if not pdfs:
         raise FileNotFoundError(f"No PDF files found in {pdf_dir}")
 
-    print(f"[MaterialsRAG Offline] Found {len(pdfs)} PDFs in {pdf_dir}", flush=True)
+    print(f"[Task-DatasetRAG Offline] Found {len(pdfs)} PDFs in {pdf_dir}", flush=True)
     failures: List[Dict[str, str]] = []
 
     # Step 0: Preprocess PDFs
@@ -281,5 +281,5 @@ def extract_corpus(
     (out_dir / "extraction_summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    print(f"[MaterialsRAG Offline Done] {json.dumps(summary, ensure_ascii=False)}", flush=True)
+    print(f"[Task-DatasetRAG Offline Done] {json.dumps(summary, ensure_ascii=False)}", flush=True)
     return summary

@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 import numpy as np
 from openai import OpenAI
 
-from ..config import MaterialsRAGConfig
+from ..config import TaskDatasetRAGConfig
 from ..kb.builder import embed_texts
 from .retrieval import PrecedentKnowledgeBase
 
@@ -96,16 +96,16 @@ def parse_datasets_json(text: str, top_k: int) -> List[str]:
     return out
 
 
-class MaterialsRAGEngine:
+class TaskDatasetRAGEngine:
     """
-    Online Dataset Discovery Engine implementing MaterialsRAG v2 (G5 Final):
+    Online Dataset Discovery Engine implementing Task-DatasetRAG (G5 Final):
       Step 1: Unbiased Closed-Book Draft
       Step 2: Precedent-Paper Consensus + Non-Destructive Audit (0 LLM)
               (all 849 active entities eligible; no online Tier denoising or lineage rollup)
       Step 3: Conservative Evidence-Guided Refinement (1 LLM call)
     """
 
-    def __init__(self, kb_dir: Path, config: MaterialsRAGConfig) -> None:
+    def __init__(self, kb_dir: Path, config: TaskDatasetRAGConfig) -> None:
         self.config = config
         self.kb = PrecedentKnowledgeBase(kb_dir)
         self.client = OpenAI(
@@ -293,13 +293,13 @@ class MaterialsRAGEngine:
                 out_by_id[r["id"]] = r
                 done += 1
                 if done % 25 == 0 or done == len(items):
-                    print(f"[MaterialsRAG_v2 Batch] {done}/{len(items)} done ({time.perf_counter()-t0:.1f}s)", flush=True)
+                    print(f"[Task-DatasetRAG Batch] {done}/{len(items)} done ({time.perf_counter()-t0:.1f}s)", flush=True)
 
         ordered = [out_by_id[it["id"]] for it in items]
         summary = {
             "model": self.config.llm_model,
             "embedding_model": self.config.embedding_model,
-            "system": "MaterialsRAG_v2 (G5 Final)",
+            "system": "Task-DatasetRAG (G5 Final)",
             "items": len(items),
             "elapsed_s": round(time.perf_counter() - t0, 2),
             "query_embed_tokens": q_emb_tok,

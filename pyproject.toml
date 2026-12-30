@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "materials-rag-v2"
+name = "task-dataset-rag"
 version = "2.0.0"
-description = "MaterialsRAG_v2: Hierarchical Canonical Literature Knowledge Graph & Precedent-Grounded Dataset Discovery (G5 Final)"
+description = "Task-DatasetRAG: Hierarchical Canonical Literature Knowledge Graph & Precedent-Grounded Dataset Discovery (G5 Final)"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
@@ -18,8 +18,7 @@ dependencies = [
 ]
 
 [project.scripts]
-materials-rag = "materials_rag.cli:main"
-materials-rag-v2 = "materials_rag.cli:main"
+task-dataset-rag = "task_dataset_rag.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

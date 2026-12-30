@@ -1,15 +1,15 @@
-"""Minimal Python API example for MaterialsRAG_v2 (G5 Final)."""
+"""Minimal Python API example for Task-DatasetRAG (G5 Final)."""
 from __future__ import annotations
 
 from pathlib import Path
 
-from materials_rag import MaterialsRAGConfig, MaterialsRAGEngine
+from task_dataset_rag import TaskDatasetRAGConfig, TaskDatasetRAGEngine
 
 
 def main() -> None:
     repo_root = Path(__file__).resolve().parents[1]
-    config = MaterialsRAGConfig.from_env(repo_root / ".env")
-    engine = MaterialsRAGEngine(kb_dir=repo_root / "kb" / "train449", config=config)
+    config = TaskDatasetRAGConfig.from_env(repo_root / ".env")
+    engine = TaskDatasetRAGEngine(kb_dir=repo_root / "kb" / "train449", config=config)
 
     print("KB Stats:", engine.kb.stats)
 

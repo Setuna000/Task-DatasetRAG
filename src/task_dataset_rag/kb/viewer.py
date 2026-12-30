@@ -4,7 +4,7 @@ Generate a 100% self-contained, zero-dependency interactive HTML5 Canvas
 visualization workbench for the Hierarchical Scientific Dataset Knowledge Graph.
 
 Usage:
-    materials-rag visualize --kb-dir kb/train449 --out-html kb/train449/graph_viewer.html
+    task-dataset-rag visualize --kb-dir kb/train449 --out-html kb/train449/graph_viewer.html
 """
 from __future__ import annotations
 
@@ -166,7 +166,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>MaterialsRAG 离线层次化知识库与图谱可视化工作台</title>
+<title>Task-DatasetRAG 离线层次化知识库与图谱可视化工作台</title>
 <style>
   :root {
     --bg: #f8fafc;
@@ -428,7 +428,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <div class="app">
   <header>
     <div class="brand">
-      <span class="brand-badge">MaterialsRAG</span>
+      <span class="brand-badge">Task-DatasetRAG</span>
       <span>材料科学离线知识库与分层图谱工作台（train449）</span>
     </div>
     <div class="mode-tabs">
@@ -677,7 +677,7 @@ function initUI() {
   });
   document.getElementById('btnExportPng').addEventListener('click', () => {
     const link = document.createElement('a');
-    link.download = `materials_rag_${state.mode}.png`;
+    link.download = `task_dataset_rag_${state.mode}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
   });

@@ -145,7 +145,7 @@ class Grounder:
 
 class PrecedentKnowledgeBase:
     """
-    In-memory online index for MaterialsRAG v2 (G5 Final):
+    In-memory online index for Task-DatasetRAG (G5 Final):
       - All 849 active entities are eligible directly (no online Tier-1/2/3 gating)
       - Paper-level hybrid retrieval (BM25 + max task cosine RRF -> Top-M precedent papers)
       - Local peer consensus voting over all active entities (no lineage rollup)

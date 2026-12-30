@@ -1,4 +1,4 @@
-# MaterialsRAG（G5 精简版）消融实验报告
+# Task-DatasetRAG（G5 精简版）消融实验报告
 
 - 最终系统：**G5 Final**（无在线本体 Tier 去噪分区、无谱系回卷；保留初稿/审计、前例论文共现、保守精修）。
 - 所有组共享：`kb_train449`、同一批 100 题 Query Embedding、同一份 Step-1 纯闭卷初稿、`qwen-plus (temperature=0.0)`、`eval_kit_stratified`（`tau=10, k=10`）、证据卡恒为 10 张、最终每题 1 次 LLM 调用。

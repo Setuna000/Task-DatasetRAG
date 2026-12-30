@@ -26,8 +26,8 @@ def load_dotenv(env_path: Optional[Path] = None) -> Dict[str, str]:
 
 
 @dataclass
-class MaterialsRAGConfig:
-    """Unified runtime configuration for MaterialsRAG offline & online pipelines."""
+class TaskDatasetRAGConfig:
+    """Unified runtime configuration for Task-DatasetRAG offline & online pipelines."""
 
     api_key: str
     base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
@@ -36,14 +36,14 @@ class MaterialsRAGConfig:
     temperature: float = 0.0
     timeout: float = 120.0
 
-    # MaterialsRAG_v2 (G5 Final) online hyperparameters
+    # Task-DatasetRAG (G5 Final) online hyperparameters
     precedent_papers: int = 15
     show_papers: int = 5
     total_cards: int = 10
     top_k: int = 10
 
     @classmethod
-    def from_env(cls, env_file: Optional[Path] = None, **overrides) -> "MaterialsRAGConfig":
+    def from_env(cls, env_file: Optional[Path] = None, **overrides) -> "TaskDatasetRAGConfig":
         if env_file is not None:
             load_dotenv(env_file)
         else:

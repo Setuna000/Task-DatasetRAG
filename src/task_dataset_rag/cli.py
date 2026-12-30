@@ -6,15 +6,15 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from .config import MaterialsRAGConfig
+from .config import TaskDatasetRAGConfig
 from .kb.builder import build_hierarchical_kb
 from .kb.viewer import export_graph_viewer
 from .offline.pipeline import extract_corpus
-from .online.engine import MaterialsRAGEngine
+from .online.engine import TaskDatasetRAGEngine
 
 
 def cmd_extract(args: argparse.Namespace) -> int:
-    cfg = MaterialsRAGConfig.from_env(args.env_file)
+    cfg = TaskDatasetRAGConfig.from_env(args.env_file)
     extract_corpus(
         pdf_dir=args.pdf_dir,
         out_dir=args.out_dir,
@@ -28,7 +28,7 @@ def cmd_extract(args: argparse.Namespace) -> int:
 
 
 def cmd_build_kb(args: argparse.Namespace) -> int:
-    cfg = MaterialsRAGConfig.from_env(args.env_file)
+    cfg = TaskDatasetRAGConfig.from_env(args.env_file)
     excl = [p.strip() for p in (args.exclude_prefixes or "").split(",") if p.strip()]
     build_hierarchical_kb(
         src_dir=args.extract_dir,
@@ -48,8 +48,8 @@ def cmd_visualize(args: argparse.Namespace) -> int:
 
 
 def cmd_query(args: argparse.Namespace) -> int:
-    cfg = MaterialsRAGConfig.from_env(args.env_file, top_k=args.top_k)
-    engine = MaterialsRAGEngine(kb_dir=args.kb_dir, config=cfg)
+    cfg = TaskDatasetRAGConfig.from_env(args.env_file, top_k=args.top_k)
+    engine = TaskDatasetRAGEngine(kb_dir=args.kb_dir, config=cfg)
 
     if args.batch_file is not None:
         items = json.loads(args.batch_file.read_text(encoding="utf-8"))
@@ -70,7 +70,7 @@ def cmd_query(args: argparse.Namespace) -> int:
         (out_dir / "answers.json").write_text(
             json.dumps(
                 {
-                    "system_name": f"MaterialsRAG_v2 (G5 Final, {cfg.llm_model})",
+                    "system_name": f"Task-DatasetRAG (G5 Final, {cfg.llm_model})",
                     "system_params": {
                         "kb_dir": str(args.kb_dir),
                         "model": cfg.llm_model,
@@ -106,7 +106,7 @@ def cmd_query(args: argparse.Namespace) -> int:
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
 
-    print("\n=== MaterialsRAG_v2 (G5 Final) Recommended Datasets ===")
+    print("\n=== Task-DatasetRAG (G5 Final) Recommended Datasets ===")
     for rk, name in enumerate(res["datasets"], start=1):
         print(f"  {rk:2d}. {name}")
     print(f"\n[Draft Audit] Verified in KB: {res['verified_in_draft']}/{len(res['draft'])}")
@@ -118,8 +118,8 @@ def cmd_query(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
-        prog="materials-rag",
-        description="MaterialsRAG_v2: Hierarchical Literature KG & Precedent-Grounded Dataset Discovery (G5 Final)",
+        prog="task-dataset-rag",
+        description="Task-DatasetRAG: Hierarchical Literature KG & Precedent-Grounded Dataset Discovery (G5 Final)",
     )
     sub = ap.add_subparsers(dest="command", required=True)
 

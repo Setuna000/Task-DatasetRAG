@@ -1,6 +1,6 @@
-# MaterialsRAG_v2
+# Task-DatasetRAG
 
-**MaterialsRAG_v2** is a materials-science scientific dataset discovery system covering the full offline-to-online pipeline:
+**Task-DatasetRAG** is a materials-science scientific dataset discovery system covering the full offline-to-online pipeline:
 
 - **Offline**: PDF preprocessing → structured dataset/lineage extraction → seed-initialized incremental entity resolution → hierarchical canonical knowledge base (`kb/train449` prebuilt and included).
 - **Online (G5 Final)**: closed-book draft → local precedent-paper evidence retrieval & audit → conservative evidence-guided refinement → Top-10 dataset recommendations.
@@ -12,7 +12,7 @@ The online engine is the simplified **G5 Final** configuration: it does **not** 
 ## 1. Repository structure
 
 ```text
-MaterialsRAG_v2/
+Task-DatasetRAG/
 ├── pyproject.toml / requirements.txt     # installable Python package
 ├── .env.example                           # API configuration template (never commit .env)
 ├── seeds/
@@ -26,7 +26,7 @@ MaterialsRAG_v2/
 │       ├── ds_vecs.npy / task_vecs.npy    # dual-layer embeddings
 │       ├── faiss_*.index                  # FAISS indexes
 │       └── graph_viewer.html              # standalone interactive KG viewer
-├── src/materials_rag/
+├── src/task_dataset_rag/
 │   ├── offline/
 │   │   ├── preprocess.py                  # PDF extraction, NFKC fix, reference trimming
 │   │   ├── extractor.py                   # single-turn structured mention extraction
@@ -37,7 +37,7 @@ MaterialsRAG_v2/
 │   │   └── viewer.py                      # HTML5 Canvas KG viewer exporter
 │   ├── online/
 │   │   ├── retrieval.py                   # G5 evidence retrieval + draft audit
-│   │   └── engine.py                      # MaterialsRAGEngine (Draft–Verify–Augment)
+│   │   └── engine.py                      # TaskDatasetRAGEngine (Draft–Verify–Augment)
 │   ├── config.py / cli.py
 ├── examples/quickstart.py
 └── docs/
@@ -54,8 +54,8 @@ PDFs, local caches, API keys, and evaluation gold data are intentionally **not**
 Python ≥ 3.10. Recommended using a conda environment:
 
 ```bash
-conda create -n materialsrag_v2 python=3.11 -y
-conda activate materialsrag_v2
+conda create -n task_dataset_rag python=3.11 -y
+conda activate task_dataset_rag
 pip install -e .
 ```
 
@@ -81,7 +81,7 @@ The project works with any OpenAI-compatible endpoint (default: Alibaba Cloud Da
 ### CLI single query
 
 ```bash
-materials-rag query --kb-dir kb/train449 \
+task-dataset-rag query --kb-dir kb/train449 \
   "Training a universal machine-learning interatomic potential for solid-state electrolytes with DFT relaxation trajectories and formation energy benchmarks."
 ```
 
@@ -90,7 +90,7 @@ materials-rag query --kb-dir kb/train449 \
 Input JSON: `[{"id": "q1", "query": "..."}, ...]`
 
 ```bash
-materials-rag query --kb-dir kb/train449 \
+task-dataset-rag query --kb-dir kb/train449 \
   --batch-file queries.json --out-dir outputs/batch_run --workers 6
 ```
 
@@ -100,10 +100,10 @@ Outputs: `answers.json`, `trace.jsonl`, `run_summary.json`.
 
 ```python
 from pathlib import Path
-from materials_rag import MaterialsRAGConfig, MaterialsRAGEngine
+from task_dataset_rag import TaskDatasetRAGConfig, TaskDatasetRAGEngine
 
-config = MaterialsRAGConfig.from_env(Path(".env"))
-engine = MaterialsRAGEngine(kb_dir=Path("kb/train449"), config=config)
+config = TaskDatasetRAGConfig.from_env(Path(".env"))
+engine = TaskDatasetRAGEngine(kb_dir=Path("kb/train449"), config=config)
 
 result = engine.recommend(
     "Inverse design of MOFs for CO2 capture with adsorption and DFT descriptors."
@@ -117,7 +117,7 @@ Or run the example: `python examples/quickstart.py` (requires `.env` in repo roo
 ### Visualize the KB
 
 ```bash
-materials-rag visualize --kb-dir kb/train449 --out-html kb/train449/graph_viewer.html
+task-dataset-rag visualize --kb-dir kb/train449 --out-html kb/train449/graph_viewer.html
 ```
 
 ---
@@ -126,14 +126,14 @@ materials-rag visualize --kb-dir kb/train449 --out-html kb/train449/graph_viewer
 
 ```bash
 # Step 1-2: extract datasets, mentions, roles and lineage from PDFs
-materials-rag extract \
+task-dataset-rag extract \
   --pdf-dir path/to/pdfs \
   --seed-file seeds/seed_datasets.json \
   --out-dir outputs/extract \
   --workers 8
 
 # Step 3: clean, embed and build the hierarchical KB (with viewer)
-materials-rag build-kb \
+task-dataset-rag build-kb \
   --extract-dir outputs/extract \
   --kb-dir outputs/my_kb \
   --with-viewer
@@ -164,21 +164,20 @@ No online Tier-1/2/3 filtering and no lineage rollup are applied in G5 Final; of
 
 ---
 
-## 6. Evaluation summary (100-query materials benchmark, k=10)
+## 6. Evaluation summary (100-query materials benchmark, k=10, 3-run average)
 
-Metrics on the stratified evaluation kit (Overall, n=100):
+Metrics on the stratified evaluation kit (Overall, n=100; mean over 3 independent runs):
 
 | System | L1-mAP@10 | L2-mAP@10 | nDCG@10 | L2-R@10 |
 | :--- | :---: | :---: | :---: | :---: |
-| Closed-book baseline (no KG) | 0.5376 | 0.4550 | 0.5494 | 0.6023 |
-| **MaterialsRAG_v2 (G5 Final)** | **0.5930** | **0.4962** | **0.5815** | **0.6832** |
-| G5 − Draft Backbone | 0.5038 | 0.4091 | 0.4749 | 0.5320 |
-| G5 − Conservative Audit | 0.5688 | 0.4782 | 0.5518 | 0.6448 |
-| G5 − Precedent-Paper Co-usage | 0.5545 | 0.4722 | 0.5662 | 0.6738 |
+| Pure LLM (qwen-plus closed-book) | 0.5292 | 0.4396 | 0.5324 | 0.5760 |
+| Naive RAG (k=15) | 0.4513 | 0.3739 | 0.4546 | 0.5741 |
+| KATS (Searcher) | 0.3618 | 0.2803 | 0.3626 | 0.4745 |
+| RARR (local train449 corpus) | 0.3623 | 0.2668 | 0.3607 | 0.4668 |
+| MaterialsRAG (DVA v2) | 0.5761 | 0.4801 | 0.5696 | 0.6861 |
+| **Task-DatasetRAG (G5 Final)** | **0.5850** | **0.4948** | **0.5773** | **0.6892** |
 
-Ablations show Draft Backbone is the strongest tested component; Conservative Audit gives modest head/overall gains; Precedent-Paper Co-usage improves head-only substantially but shows no overall significance and a negative point estimate on tail-only. Full aggregate stats: [docs/ablation_report_g5.md](docs/ablation_report_g5.md).
-
-Evidence-card field layout: [docs/evidence_card.html](docs/evidence_card.html).
+Ablations show Draft Backbone is the strongest tested component; Conservative Audit gives modest head/overall gains; Precedent-Paper Co-usage improves head-only substantially but shows no overall significance and a negative point estimate on tail-only. Evidence-card field layout: [docs/evidence_card.html](docs/evidence_card.html).
 
 ---
 
